@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>The Little Christmas Mansion</title>
+<meta name="claude:search" content="A Minecraft-style Christmas advent game: a blocky pixel castle at night, the camera pans through the doors, then a player walks a long torch-lit castle to find chests, keys and twelve timed doors opening December 20 to 31, 2026, each with clues, gifts and pixel cats. Looks like Minecraft meets a Zelda dungeon.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box}*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;height:100%;background:#0b0820;overflow:hidden;font-family:"Press Start 2P",monospace;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+button{font:inherit;cursor:pointer}
+.mc{background:#8b8b8b;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 #c6c6c6,inset -3px -3px 0 #555;padding:12px 16px;font-size:12px;text-shadow:2px 2px #3f3f3f}
+.mc:hover,.mc:focus-visible{background:#7a89c9;outline:0}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+#title h1{font-size:clamp(16px,4.6vw,38px);line-height:1.5;margin:0;color:#e8e8e8;text-shadow:4px 4px #3a3a3a,0 0 0 #000;letter-spacing:2px}
+#title h1 b{color:#e6c04a;display:block}
+#spl{color:#ffe83a;font-size:clamp(9px,2.6vw,13px);line-height:1.8;min-height:3.8em;max-width:460px;margin:-4px 0 6px;transition:opacity .6s;text-shadow:2px 2px #3a3a3a}
+@keyframes sp{to{transform:rotate(-8deg) scale(1.12)}}
+#nm{font:inherit;font-size:12px;background:#000;color:#fff;border:3px solid #a0a0a0;padding:12px;width:min(300px,80vw);text-align:center}
+#title label{font-size:9px;opacity:.7}
+#hud{position:fixed;left:0;right:0;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:none;justify-content:center;pointer-events:none}
+#hb{display:flex;gap:0;background:#000a;border:3px solid #000;padding:2px}
+.sl{width:min(7.4vw,34px);height:min(7.4vw,34px);border:2px solid #555;background:#8b8b8b88;display:grid;place-items:center;font-size:8px;color:#fff;position:relative}
+.sl.k{background:#c9a53a99}.sl.g{background:#3de0d099}
+.sl i{font-style:normal;font-size:min(3.4vw,13px)}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;right:8px;display:none;justify-content:space-between;font-size:9px;pointer-events:none}
+#top button{pointer-events:auto;font-size:9px;padding:8px 10px}
+#tc{position:fixed;left:0;right:0;bottom:calc(50px + env(safe-area-inset-bottom,0px));display:none;justify-content:space-between;align-items:flex-end;padding:0 14px;pointer-events:none}
+#joy{pointer-events:auto;width:124px;height:124px;border-radius:50%;background:#0006;border:3px solid #fff6;position:relative;touch-action:none}
+#stk{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:#fffb;border:3px solid #000;pointer-events:none}
+#bt{display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#bt button{width:76px;height:58px;font-size:9px;padding:0;touch-action:none;opacity:.92}#ba{grid-column:1/3;width:auto!important}
+#ov{position:fixed;inset:0;display:none;background:#000a;align-items:center;justify-content:center;padding:14px;z-index:20}
+#pn{background:#c6c6c6;color:#3f3f3f;border:4px solid #000;box-shadow:inset 4px 4px 0 #fff,inset -4px -4px 0 #555;max-width:520px;width:100%;max-height:92%;overflow:auto;padding:22px;font-size:10px;line-height:1.9}
+#pn h2{font-size:14px;margin:0 0 6px;color:#222;line-height:1.5}
+#pn .say{background:#8b8b8b;color:#fff;padding:10px;margin:12px 0;border:3px solid #555;text-shadow:1px 1px #333}
+#pn .gift{background:#e8e0c0;border:3px dashed #8a6a30;padding:12px;margin:12px 0}
+#pn .hint{background:#2a2a6a;color:#ffe83a;padding:10px;margin:12px 0}
+#pn canvas{width:64px;height:58px;image-rendering:pixelated;float:right;margin:0 0 8px 8px}
+#adv{position:fixed;top:calc(60px + env(safe-area-inset-top,0px));right:10px;background:#222d;border:3px solid #000;border-left:4px solid #e6c04a;padding:10px 12px;font-size:9px;line-height:1.6;z-index:30;transform:translateX(120%);transition:transform .5s cubic-bezier(.2,.8,.2,1);max-width:70vw}
+#adv.on{transform:none}#adv b{color:#ffe83a;display:block}
+#fade{position:fixed;inset:0;background:#fff7d0;opacity:0;pointer-events:none;z-index:15}
+.letter{background:#f1e6c8;border:3px solid #8a6a30;padding:14px;margin:12px 0;color:#3a2a14;font-size:10px;line-height:2}
+.nts{display:grid;gap:8px;margin:12px 0}.nt{background:#ffe9a0;border:3px solid #b8932e;padding:9px;transform:rotate(-1deg);color:#3a2a14}.nt:nth-child(even){transform:rotate(1deg);background:#ffc9d8;border-color:#c96f8a}
+.tk{background:#e6c04a;color:#3a1a0a;border:4px dashed #3a1a0a;padding:14px;margin:12px 0;text-align:center;line-height:2}.tk b{font-size:13px}
+.mcard{background:#dcecf7;border:4px solid #d4a63a;padding:16px;margin:12px 0;text-align:center;color:#3a2a14}
+.ing{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.ing button{font-size:8px;padding:8px}.ing button[disabled]{opacity:.45}
+#pot{background:#222;border:3px solid #000;color:#7dffb0;padding:12px;min-height:48px;margin:8px 0;font-size:9px}
+.gift-card{padding:16px;margin:12px auto;max-width:650px;color:#fff4df;background:rgba(35,25,42,.96);border:2px solid #d8aa6b;border-radius:12px;line-height:2.1;font-size:9px;font-family:inherit;box-sizing:border-box;text-align:left;text-shadow:none}
+.gift-card h2{color:#ffcf91;text-align:center;margin-bottom:16px;font-size:13px;line-height:1.6}.gift-card h3{color:#ffd9a8;font-size:11px;line-height:1.6}.gift-card p{margin:12px 0}.gift-card li{margin-bottom:10px}
+.gift-card button{display:block;width:100%;margin:9px 0;padding:11px;border:1px solid #e4b978;border-radius:8px;color:#fff4df;background:#59405d;cursor:pointer;font:inherit}.gift-card button:hover{background:#78546e}
+.gift-card .memory,.gift-card .song{margin:14px 0;padding:12px;border-left:3px solid #e4b978;background:rgba(255,255,255,.06);border-radius:5px}
+.gift-card.final-gift{border-color:#f4d18c;background:rgba(53,28,43,.98);text-align:center}.gift-card.final-gift h2{font-size:15px}
+#sinfo{font-size:8px;color:#9fe0bd;min-height:12px;line-height:1.6}
+#pn textarea{background:#fff;color:#222;border:3px solid #555;font-family:inherit;margin:6px 0}
+</style></head><body>
+<canvas id="c"></canvas><div id="fade"></div>
+<div id="title"><h1>THE LITTLE<b>CHRISTMAS MANSION</b></h1><div id="spl">Merry Christmas!</div>
+<label for="nm">WHO IS ENTERING?</label><input id="nm" maxlength="14" placeholder="Player name" autocomplete="off"><div id="sinfo"></div>
+<button class="mc" id="st">ENTER THE CASTLE</button>
+<div style="font-size:8px;opacity:.7;line-height:1.8;max-width:420px">Walk: arrows or A/D. Jump: space. Open: E.<br>Progress saves on this device only.</div></div>
+<div id="top"><span id="dt"></span><span><button class="mc" id="pz">PAUSE</button> <button class="mc" id="mn">MENU</button></span></div>
+<div id="hud"><div id="hb"></div></div>
+<div id="tc"><div id="joy"><i id="stk"></i></div><div id="bt"><button class="mc" id="bj">JUMP</button><button class="mc" id="bs">SHOOT</button><button class="mc" id="ba">OPEN</button></div></div>
+<div id="ov"><div id="pn"></div></div><div id="adv"></div>
+<script>
+(function(){
+var cv=document.getElementById("c"),X=cv.getContext("2d"),$=function(i){return document.getElementById(i)};
+var YEAR=2026,F=20,NDOOR=12,FLOOR=190,W=5800,VH=240,sc=3,vw=400;
+var R=[["The Grand Invitation","Golden Key","Snowball","Welcome. The castle doors have been opened for you."],
+["The Mirror Room","Mirror Charm","Mochi","Mirror, mirror, take a moment to remind someone how wonderful she is."],
+["The Cat Library","Library Cat","Biscuit","Three clues are hidden between these shelves. I am not telling where."],
+["The Arcade","Arcade Trophy","Snowball","Three games await. I am going first. Do not argue."],
+["The Private Cinema","Cinema Ticket","Pickles","Two seats, one blanket. I already ate the popcorn."],
+["The Gift Room","Christmas Gift","Sir Purr","I have dramatically guarded this present since October."],
+["The Memory Gallery","Memory Album","Mochi","Every frame on these walls holds a moment worth keeping."],
+["The Potion Kitchen","Potion Bottle","Pickles","Add chaos, curiosity and cat energy. Do NOT add the red one."],
+["The Winter Garden","Hidden Treasure","Biscuit","Something is buried where the snow is deepest."],
+["The Music Room","Music Box","Snowball","The piano is tuned. A playlist is waiting."],
+["The Secret Attic","The Final Key","Sir Purr","You have come far. I am almost impressed."],
+["The Grand Ballroom","Golden Chandelier","Pickles","The chandeliers are lit. A new year begins, and you are here."]];
+var CATC={Mochi:"#efe6d8",Biscuit:"#d58a43","Sir Purr":"#7b7586",Snowball:"#f4f1ee",Pickles:"#2e2630"};
+var CAT=["..a....a....","..aa..aa....","..aaaaaa....",".aaaaaaaa...",".aeaaaaea...",".aaaapaaa...","..aaaaaa..aa","..aaaaaaa.aa",".aaaaaaaaaa.",".aaaaaaaaa..",".aa.aa.aa..."];
+var SPOT=[4,0,7,2,9,5,1,8,3,10,6];
+var DX=[],CX=[150];for(var i=0;i<12;i++)DX.push(420+i*440);for(i=0;i<11;i++)CX.push(420+SPOT[i]*440+220);
+var VX=5640;
+function hintFor(j){if(j>=12)return"";var g=Math.round((CX[j]-640)/440);return j==0?"Key 1 waits right at the castle entrance.":"Key "+(j+1)+" is in a chest between Door "+(g+1)+" and Door "+(g+2)+"."}
+var S={name:"",keys:{},chest:{},got:{},peek:0};
+function sk(n){return"mcm:"+n.trim().toLowerCase()}
+function ld(n){try{return JSON.parse(localStorage.getItem(sk(n))||"null")}catch(e){return null}}
+try{var lst=localStorage.getItem("mcm:last")||"",o=lst&&ld(lst);if(o){S.name=o.name||lst;S.keys=o.keys||{};S.chest=o.chest||{};S.got=o.got||{}}}catch(e){}
+function sv(){try{localStorage.setItem(sk(S.name||"Player"),JSON.stringify({name:S.name,keys:S.keys,chest:S.chest,got:S.got}));localStorage.setItem("mcm:last",S.name||"Player")}catch(e){}}
+var OFF=0;function NOW(){return Date.now()+OFF}
+try{fetch(location.href,{method:"HEAD",cache:"no-store"}).then(function(r){var d=r.headers.get("Date");if(d&&!isNaN(new Date(d)))OFF=new Date(d)-Date.now()}).catch(function(){})}catch(e){}
+function dOpen(i){return S.peek||NOW()>=new Date(YEAR,11,F+i).getTime()}
+function cd(i){var ms=new Date(YEAR,11,F+i).getTime()-NOW();if(ms<=0)return"";var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return d>0?d+"d "+h+"h":h>0?h+"h "+m+"m":m+"m "+s+"s"}
+function rnd(a){return function(){a=a*16807%2147483647;return a/2147483647}}
+function mk(f){var c=document.createElement("canvas");c.width=c.height=16;f(c.getContext("2d"),rnd(7));return X.createPattern(c,"repeat")}
+function noise(g,r,n,cs){for(var k=0;k<n;k++){g.fillStyle=cs[Math.floor(r()*cs.length)];g.fillRect(Math.floor(r()*16),Math.floor(r()*16),1,1)}}
+var P={};
+function pats(){X.imageSmoothingEnabled=false;
+P.stone=mk(function(g,r){g.fillStyle="#7d7d7d";g.fillRect(0,0,16,16);noise(g,r,60,["#707070","#8c8c8c","#6a6a6a"]);g.fillStyle="#4f4f4f";g.fillRect(0,7,16,1);g.fillRect(0,15,16,1);g.fillRect(3,0,1,7);g.fillRect(11,8,1,7)});
+P.plank=mk(function(g,r){g.fillStyle="#b08a58";g.fillRect(0,0,16,16);noise(g,r,50,["#a47e4e","#bd9663"]);g.fillStyle="#7e5c36";[3,7,11,15].forEach(function(y){g.fillRect(0,y,16,1)});g.fillRect(5,0,1,3);g.fillRect(12,8,1,3)});
+P.spruce=mk(function(g,r){g.fillStyle="#5d4125";g.fillRect(0,0,16,16);noise(g,r,50,["#4d3520","#6a4a2b"]);g.fillStyle="#3a2814";[3,7,11,15].forEach(function(y){g.fillRect(0,y,16,1)});g.fillRect(7,4,1,3)});
+P.cobble=mk(function(g,r){g.fillStyle="#5c5c5c";g.fillRect(0,0,16,16);noise(g,r,70,["#4a4a4a","#6e6e6e","#555"]);g.fillStyle="#3a3a3a";g.fillRect(0,5,16,1);g.fillRect(0,11,16,1);g.fillRect(6,0,1,5);g.fillRect(12,6,1,5);g.fillRect(3,12,1,4)});
+P.carpet=mk(function(g,r){g.fillStyle="#a82424";g.fillRect(0,0,16,16);noise(g,r,40,["#9a1e1e","#b63030"]);g.fillStyle="#d4a63a";g.fillRect(0,0,16,1)});
+P.snow=mk(function(g,r){g.fillStyle="#f4f8ff";g.fillRect(0,0,16,16);noise(g,r,30,["#dfe8f5","#ffffff"])});
+P.oak=mk(function(g,r){g.fillStyle="#9a6b33";g.fillRect(0,0,16,16);noise(g,r,40,["#8c5f2b","#a8783c"]);g.fillStyle="#5e3d1a";g.fillRect(0,0,16,1);g.fillRect(0,8,16,1);g.fillRect(7,0,2,16)})}
+function zone(x){return x<1900?0:x<3820?1:2}
+var ZP=function(z){return[["stone","plank","spruce"][z]]}
+var st="title",t0=0,T=0,camx=0,pl={x:-40,y:FLOOR,vx:0,vy:0,face:1,w:0},keys={},cat={x:-70,y:FLOOR},near=null,auto=0,inter=0;
+var stars=[];for(var q=0;q<90;q++)stars.push([Math.random(),Math.random()*.6,Math.random()]);
+function rs(){cv.width=innerWidth;cv.height=innerHeight;sc=Math.max(2,cv.height/VH);vw=cv.width/sc;X.imageSmoothingEnabled=false}rs();addEventListener("resize",rs);
+function rect(c,x,y,w,h){X.fillStyle=c;X.fillRect(x,y,w,h)}
+function fillP(p,x,y,w,h){X.fillStyle=P[p];X.fillRect(x,y,w,h)}
+function drawCat(g,x,y,s,col){var dark=col=="#2e2630";CAT.forEach(function(row,j){for(var k=0;k<row.length;k++){var ch=row[k];if(ch==".")continue;g.fillStyle=ch=="a"?col:ch=="e"?(dark?"#ffd36a":"#222"):"#e58aa0";g.fillRect(x+k*s,y+j*s,s,s)}})}
+function steve(x,y,f,w){var b=Math.floor(Math.sin(w)*2),u=f<0?-1:1;rect("#5a4332",x-5,y-10,4,10);rect("#5a4332",x+1+(b>0?1:0),y-10,4,10);if(b>0)rect("#46341f",x-5,y-10,4,10);rect("#4a9a3f",x-5,y-22,10,12);rect("#3a7a30",x-5,y-12,10,2);rect("#e0a97c",x-8,y-21,3,10);rect("#e0a97c",x+5,y-21,3,10);rect("#e0a97c",x-5,y-32,10,10);rect("#d9702a",x-5,y-33,10,4);rect("#d9702a",u>0?x-7:x+4,y-30,3,12);rect("#fff",u>0?x:x-4,y-28,3,2);rect("#2a8a3a",u>0?x+1:x-4,y-28,2,2)}
+function torch(x,y){rect("#6b4a22",x,y,2,8);var f=Math.floor(T*12+x)%3;rect("#ffb02e",x-1,y-4,4,4);rect("#ffe36a",x,y-5-(f==0?1:0),2,3);X.globalAlpha=.09;rect("#ffb02e",x-24,y-26,50,60);rect("#ffb02e",x-12,y-14,26,32);X.globalAlpha=1}
+function win(x,y,i){rect("#2a1d0e",x-1,y-1,22,30);rect("#10183a",x+1,y+1,18,26);X.save();X.beginPath();X.rect(x+1,y+1,18,26);X.clip();rect("#cfe3ff",x+1,y+1,0,0);for(var k=0;k<9;k++){var yy=((T*18+k*23+i*7)%26),xx=(k*7+i*3)%18;rect("#fff",x+1+xx,y+1+yy,2,2)}X.restore();rect("#2a1d0e",x+9,y+1,2,26);rect("#2a1d0e",x+1,y+13,18,2);rect("#5a3d1a",x-3,y+28,26,3);rect("#fff",x-3,y+26,26,2)}
+function shelf(x,y){rect("#4a3018",x,y,44,56);for(var r=0;r<4;r++){rect("#2a1a0a",x+2,y+2+r*13,40,11);for(var b=0;b<9;b++){rect(["#a02828","#2a5aa0","#2a8a4a","#d4a63a","#7a3aa0"][(b+r*2)%5],x+3+b*4.4,y+3+r*13+(b%3),3,9-(b%3))}}}
+function banner(x,y){rect("#3a2a1a",x,y,14,2);rect("#b02020",x+1,y+2,12,26);rect("#b02020",x+1,y+28,4,4);rect("#b02020",x+9,y+28,4,4);rect("#d4a63a",x+5,y+8,4,4)}
+function door(i){var x=DX[i],o=dOpen(i),k=S.keys[i],g=S.got[i];rect("#2e2018",x-18,142,36,48);fillP("stone",x-18,142,36,4);rect("#000",x-14,148,28,42);fillP("oak",x-12,150,24,40);rect("#5e3d1a",x-12,168,24,1);rect("#d4a63a",x+6,171,3,3);rect("#fff6",x-12,150,24,0);
+if(g){X.globalAlpha=.35;rect("#3de0d0",x-12,150,24,40);X.globalAlpha=1}else if(!o||!k){X.globalAlpha=.4;rect("#000",x-12,150,24,40);X.globalAlpha=1;for(var b=0;b<5;b++)rect("#555",x-10+b*5,150,1,40);rect("#d4a63a",x-3,172,6,5);rect("#a07f1e",x-2,169,4,4)}else{X.globalAlpha=.25+.15*Math.sin(T*4);rect("#ffe36a",x-14,148,28,42);X.globalAlpha=1}
+rect("#3a2a14",x-22,122,44,18);fillP("plank",x-21,123,42,16);X.fillStyle="#2a1a0a";X.font="6px 'Press Start 2P',monospace";X.textAlign="center";X.fillText("DAY "+(i+1),x,131);X.font="5px 'Press Start 2P',monospace";X.fillStyle=g?"#0a7a70":o?(k?"#0a6a0a":"#8a1a1a"):"#8a1a1a";X.fillText(g?"DONE":o?(k?"OPEN":"NEED KEY"):cd(i),x,137);torch(x-30,120);torch(x+28,120)}
+function chest(i){var x=CX[i],op=S.chest[i],av=dOpen(i)&&(i==0||S.chest[i-1]);var y=FLOOR;rect("#2a1a0a",x-8,y-12,16,12);rect("#9a6b33",x-7,y-11,14,10);rect("#7a5220",x-7,y-7,14,1);if(op){rect("#2a1a0a",x-8,y-18,16,6);rect("#7a5220",x-7,y-17,14,4)}else{rect("#9a6b33",x-7,y-11,14,4);rect("#d4a63a",x-2,y-8,4,4)}
+if(!op){X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";if(!dOpen(i)){X.fillText(cd(i),x,y-22)}else if(!av){X.fillText("?",x,y-22)}else{X.globalAlpha=.6+.4*Math.sin(T*6);rect("#ffe36a",x-1,y-30+Math.sin(T*3)*2,3,3);X.globalAlpha=1}}}
+function vault(){var x=VX,ok=Object.keys(S.got).length==12&&dOpen(11);rect("#222",x-24,134,48,56);fillP("stone",x-24,134,48,6);rect("#8a8a8a",x-18,144,36,46);rect("#666",x-18,144,36,3);rect("#444",x-14,150,28,36);rect(ok?"#e6c04a":"#c33",x-4,164,8,8);X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";X.fillText("VAULT",x,128);X.fillText(ok?"OPEN":Object.keys(S.got).length+"/12",x,138)}
+function interior(){
+var z0=camx,z1=camx+vw;[[0,1900,"stone"],[1900,3820,"plank"],[3820,W,"spruce"]].forEach(function(a){if(a[1]>z0&&a[0]<z1)fillP(a[2],a[0],24,a[1]-a[0],FLOOR-24)});
+rect("#2a1a0a",camx,0,vw,24);fillP("spruce",camx,6,vw,12);for(var bx=Math.floor(camx/60)*60;bx<z1;bx+=60)rect("#1a0f06",bx,0,6,24);
+fillP("cobble",camx,FLOOR,vw,VH-FLOOR);rect("#0006",camx,FLOOR,vw,3);fillP("carpet",Math.max(0,camx),FLOOR+1,Math.min(W,z1)-Math.max(0,camx),5);
+for(var j=0;j<11;j++){var gx=DX[j]+220;if(gx<z0-60||gx>z1+60)continue;if(zone(gx)==1)shelf(gx-22,FLOOR-56);else win(gx-10,60,j);banner(gx-36,40);banner(gx+22,40)}
+for(var i=0;i<12;i++)if(DX[i]>z0-60&&DX[i]<z1+60)door(i);
+for(i=0;i<12;i++)if(CX[i]>z0-30&&CX[i]<z1+30)chest(i);
+if(VX>z0-60&&VX<z1+60)vault();
+rect("#000",0,0,0,0)}
+function ext(){var cx=vw/2,u=st=="pan"?Math.min(1,(T-t0)/3.2):0,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,z=1+e*3.4;
+X.setTransform(sc,0,0,sc,0,0);var gr=X.createLinearGradient(0,0,0,VH);gr.addColorStop(0,"#05041a");gr.addColorStop(1,"#26204a");X.fillStyle=gr;X.fillRect(0,0,vw,VH);
+stars.forEach(function(s){X.globalAlpha=.4+.6*Math.abs(Math.sin(T+s[2]*9));rect("#fff",s[0]*vw,s[1]*VH,1,1)});X.globalAlpha=1;rect("#f0eec8",vw*.8,24,16,16);rect("#d8d6a8",vw*.8+4,28,5,5);
+var tx=(cx-cx*z)*e+0,ty=(150-150*z+ (VH/2-150))*e;X.setTransform(sc*z,0,0,sc*z,(cx-cx*z)*sc*e/1,(VH/2*0+ (VH*.5-170*z))*sc*e);
+var G=196;rect("#e8f0ff",-200,G,vw+400,80);fillP("snow",-200,G,vw+400,6);
+function tower(x,w,h,r){fillP("stone",x,G-h,w,h);for(var k=0;k<w;k+=8){rect("#7d7d7d",x+k,G-h-6,5,6);fillP("stone",x+k,G-h-6,5,6)}rect("#fff",x-1,G-h-8,w+2,2);if(r)for(var y=G-h+14;y<G-24;y+=30){rect("#2a1d0e",x+w/2-5,y-1,10,16);rect("#ffcf6a",x+w/2-4,y,8,14);rect("#2a1d0e",x+w/2-1,y,2,14)}}
+tower(cx-120,50,120,1);tower(cx+70,50,120,1);tower(cx-45,90,150,0);tower(cx-190,44,80,1);tower(cx+146,44,80,1);tower(cx-165,0,0,0);
+fillP("stone",cx-45,G-150,90,150);for(var y=G-136;y<G-60;y+=36){[-26,18].forEach(function(dx){rect("#2a1d0e",cx+dx-1,y-1,12,20);rect("#ffcf6a",cx+dx,y,10,18);rect("#2a1d0e",cx+dx+4,y,2,18)})}
+rect("#6b3a1a",cx-4,G-190,2,40);rect("#d4a63a",cx-2,G-190,12,8);
+var dw=u>.72?(1-(u-.72)/.28)*18:18;rect("#2a1d0e",cx-22,G-56,44,56);rect("#ffcf6a",cx-18,G-52,36,52);fillP("oak",cx-18,G-52,dw,52);fillP("oak",cx+18-dw,G-52,dw,52);rect("#d4a63a",cx-18+dw-3,G-26,2,3);
+for(var k=0;k<70;k++){var sx=(k*53+T*(8+k%5)*3)%vw,sy=(k*37+T*(14+k%7)*4)%VH;rect("#fff",sx,sy,1.5,1.5)}}
+var lastT=0;function loop(ms){T=ms/1e3;var dt=Math.min(.05,T-lastT);lastT=T;
+if(st=="title"||st=="pan")ext();
+if(st=="pan"&&T-t0>3.0){var a=Math.min(1,(T-t0-3.0)/.5);$("fade").style.opacity=a;if(a>=1){st="walk";t0=T;auto=1;pl.x=-30;cat.x=-60;camx=0;setTimeout(function(){$("fade").style.transition="opacity 1.3s";$("fade").style.opacity=0},50)}}
+if(st=="walk"||st=="play"){upd(dt);X.setTransform(sc,0,0,sc,-Math.round(camx*sc),0);X.fillStyle="#120a14";X.fillRect(0,0,W,VH);interior();
+X.setTransform(sc,0,0,sc,-Math.round(camx*sc),0);drawCat(X,cat.x-6,cat.y-11,1,"#efe6d8");steve(pl.x,pl.y,pl.face,pl.w);
+if(near&&st=="play"){X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";rect("#000a",near.x-30,pl.y-52,60,10);X.fillStyle="#fff";X.fillText("E: "+near.lbl,near.x>0?pl.x:pl.x,pl.y-45)}}
+if(st=="room"){rUpd(dt);rDraw()}if(st=="walk"||st=="play")$("dt").textContent="DAY "+Math.max(1,Math.min(12,new Date().getDate()-19))+"  |  DEC "+new Date().getDate();
+requestAnimationFrame(loop)}
+function upd(dt){var m=0;if(st=="play"){if(keys.l)m-=1;if(keys.r)m+=1}else if(auto){m=1;if(pl.x>110){auto=0;st="play";$("hud").style.display="flex";$("top").style.display="flex";if("ontouchstart" in window||navigator.maxTouchPoints>0)$("tc").style.display="flex";hb()}}
+pl.vx=m*92;if(m){pl.face=m;pl.w+=dt*12}pl.x+=pl.vx*dt;if(st=="play")pl.x=Math.max(10,Math.min(W-10,pl.x));
+if(keys.j&&pl.y>=FLOOR&&st=="play"){pl.vy=-190}pl.vy+=440*dt;pl.y+=pl.vy*dt;if(pl.y>=FLOOR){pl.y=FLOOR;pl.vy=0}
+var tx=pl.x-vw/2;camx+=(Math.max(0,Math.min(W-vw,tx))-camx)*Math.min(1,dt*3);
+cat.x+=(pl.x-pl.face*22-cat.x)*Math.min(1,dt*3);cat.y=FLOOR;
+near=null;if(st=="play"){var best=40;DX.concat([VX]).forEach(function(x,i){var d=Math.abs(pl.x-x);if(d<best&&d<26){best=d;near={t:"d",i:i,x:x,lbl:i==12?"VAULT":"DOOR "+(i+1)}}});CX.forEach(function(x,i){var d=Math.abs(pl.x-x);if(d<26&&d<best){best=d;near={t:"c",i:i,x:x,lbl:"CHEST "+(i+1)}}})}
+if(inter){inter=0;act()}}
+function toast(b,t){var a=$("adv");a.innerHTML="<b>"+b+"</b>"+t;a.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(function(){a.classList.remove("on")},3600)}
+function hb(){var h="";for(var i=0;i<12;i++)h+='<div class="sl '+(S.got[i]?"g":S.keys[i]?"k":"")+'"><i>'+(S.got[i]?"◆":S.keys[i]?"⚷":"")+'</i></div>';$("hb").innerHTML=h}
+function pan(h){$("ov").style.display="flex";$("pn").innerHTML=h;st="ui";keys={}}
+function close_(){$("ov").style.display="none";st=Q?"room":"play"}
+function act(){if(!near)return;var i=near.i;
+if(near.t=="c"){if(S.chest[i]){pan('<h2>Chest '+(i+1)+'</h2><div class="hint">'+(i<11?"NEXT CLUE: "+hintFor(i+1):"All keys found.")+'</div><button class="mc" id="cb">CLOSE</button>');$("cb").onclick=close_;return}
+if(!dOpen(i)){toast("Locked chest","Opens "+cd(i)+" from now");return}if(i>0&&!S.chest[i-1]){toast("Locked chest","You need the clue from Chest "+i);return}
+S.chest[i]=1;S.keys[i]=1;sv();hb();toast("Advancement Made!","Key "+(i+1)+" found");pan('<h2>You found Key '+(i+1)+'!</h2><p>A golden key glows in your hand. It fits Door '+(i+1)+'.</p><div class="hint">'+(i<11?"NEXT CLUE: "+hintFor(i+1):"That was the last key. The Vault waits at the far end of the castle.")+'</div><button class="mc" id="cb">KEEP EXPLORING</button>');$("cb").onclick=close_;return}
+if(i==12){var all=Object.keys(S.got).length==12;if(!all||!dOpen(11)){toast("The Vault is sealed","Collect all 12 gifts. Opens Dec 31.");return}pan('<h2>The Secret Vault</h2><div class="say">Sir Purr: Everything you found is in here. Mostly because I guarded it.</div><div class="gift"><b>EDITABLE:</b> final message, video or surprise goes here.</div><button class="mc" id="co">OPEN YOUR COLLECTION</button> <button class="mc" id="cb">CLOSE</button>');$("cb").onclick=close_;$("co").onclick=collection;return}
+if(S.got[i]){showRoom(i,1);return}if(!dOpen(i)){toast("Door "+(i+1)+" is locked","Opens in "+cd(i));return}if(!S.keys[i]){toast("Door "+(i+1)+" is locked","You need Key "+(i+1)+". Find the chest.");return}enterRoom(i)}
+
+function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function L(t){return '<div class="letter">'+t.replace(/\n/g,"<br>")+'</div>'}
+function PH(t){return '<div class="gift"><b>EDITABLE:</b> '+t+'</div>'}
+function nm(){return S.name&&S.name!="Player"?esc(S.name):""}
+var GH={};
+var potionState=new Set();
+function giftAnswer(btn,msg){var r=document.getElementById("giftQuizResult");if(r)r.textContent=msg;var ok=/^(Correct|YES|ALIEN)/.test(msg);btn.style.background=ok?"#2f7a3a":"#7a2f2f";sfx(ok?800:160,.15,ok?"triangle":"sawtooth")}
+function addPotion(k){potionState.add(k);var o=document.getElementById("potionIngredients"),r=document.getElementById("potionResult");sfx(300+potionState.size*120,.2,"triangle");if(o)o.textContent="Ingredients collected: "+potionState.size+"/6";if(potionState.size===6&&r){sfx(900,.5,"triangle");r.innerHTML="✨ POTION COMPLETE! Ingredients: love, laughter, Mars, avocados, dinosaur and chicken. Congratulations, you have created the EO happiness potion. ❤️"}}
+function wire(){[].forEach.call($("pn").querySelectorAll("button[onclick]"),function(b){var t=b.getAttribute("onclick"),m=/(\w+)\((?:this,\s*)?'([^']*)'\)/.exec(t);b.removeAttribute("onclick");if(m)b.onclick=function(){if(m[1]=="giftAnswer")giftAnswer(b,m[2]);else addPotion(m[2])}})}
+var GIFT=[
+`<div class="gift-card"><h2>🎄 Welcome to my little Christmas mansion, EO</h2><p>Okay Lamiya, so first of all, welcome.</p><p>I made this entire little place for you. And yes, before you ask, I know it's not a real mansion. We are still recovering from the Mars incident.</p><p>Anyway, 12 doors. 12 little surprises. And somehow, every single one of them is about you.</p><p>It's been 2.5 years of us. 2.5 years of talking, laughing, arguing, missing each other, making up, and choosing each other again.</p><p>I hope you enjoy this little world I made. Because if there's one person I'd want to show it to, it's you.</p><p><b>Welcome home, EO. ❤️</b></p></div>`,
+`<div class="gift-card"><h2>🪞 The mirror room</h2><p>Okay, look at yourself for a second.</p><p>No, seriously. I want you to understand something.</p><p>You're genuinely one of the most beautiful people I've ever seen. But the thing is, it's not just how you look.</p><p>It's the way you talk. The way you laugh. The random little sounds and expressions you make between sentences. The way you somehow make ordinary conversations feel different.</p><p>And your discipline? HELLO??? Six hours of studying while I'm practically negotiating with my books to open them once a year.</p><p>You're beautiful, intelligent, funny, and so ridiculously yourself.</p><p>And I hope you see even a little bit of what I see when I look at you.</p><p><b>Never underestimate how special you are to me.</b></p></div>`,
+`<div class="gift-card"><h2>📚 Things I probably don't say enough</h2><p>So I tried making a list. And honestly, I could probably fill this entire mansion.</p><ol><li>Your laugh. Oh my God, your laugh. It's genuinely one of my favourite sounds.</li><li>The way you speak. I don't know how to explain it, but even your smallest expressions are memorable to me.</li><li>Your discipline. The way you manage your studies and still make time to enjoy things.</li><li>Your humour. Sometimes your jokes are so unexpected that I genuinely don't know how to respond.</li><li>The way you make difficult days feel a little less difficult.</li><li>The fact that I've slowly started picking up your habits and expressions without even noticing.</li><li>The way we can talk about absolutely nothing and somehow make it a whole conversation.</li></ol><p>And there's something else.</p><p>I don't think you realise how much happiness you bring into my everyday life. Even when we're doing absolutely nothing.</p><p><b>You're my favourite kind of unexpected.</b></p></div>`,
+`<div class="gift-card"><h2>🎮 The EO and Vignesh compatibility test</h2><p>Time to test how well we know each other. Don't cheat. I'm watching.</p><div class="quiz"><p><b>1. Who misses the other person more?</b></p><button onclick="giftAnswer(this, 'Correct. Obviously me. I have evidence.')">Vignesh</button><button onclick="giftAnswer(this, 'Wrong answer. Please try again.')">Lamiya</button><p><b>2. Where did we originally meet?</b></p><button onclick="giftAnswer(this, 'Correct! The legendary group chat.')">A group chat</button><button onclick="giftAnswer(this, 'Nope. Our story started online.')">A coffee shop</button><p><b>3. What was our first proper conversation about?</b></p><button onclick="giftAnswer(this, 'YES. You were literally choosing my concert outfit.')">Choosing concert clothes</button><button onclick="giftAnswer(this, 'Not quite. Think about that first conversation.')">Minecraft</button><p><b>4. What happened to our Mars house?</b></p><button onclick="giftAnswer(this, 'ALIEN INVASION. WE STILL WANT COMPENSATION.')">Aliens invaded</button><button onclick="giftAnswer(this, 'The chicken would never allow that.')">The chicken sold it</button><p id="giftQuizResult"></p></div></div>`,
+`<div class="gift-card"><h2>🎬 Our little cinema</h2><p>Remember the first movie we watched together?</p><p><b>The Exorcism of Emily Rose.</b></p><p>What an interesting choice for two people who were just starting to spend time together.</p><p>And now look at us. Watch parties, movies, random conversations, Roblox sessions, and probably a million moments where we weren't even paying attention to the movie.</p><p>I wish we could just sit next to each other and watch something without worrying about internet connections, time zones or distance.</p><p>One day, I want the movie to be playing in the background while we're busy arguing about something completely unrelated.</p><p><b>Next movie night: same two idiots, hopefully in the same room.</b></p></div>`,
+`<div class="gift-card"><h2>🎁 A gift I can't wrap</h2><p>I've been thinking about what to give you, and honestly, I don't think a normal gift can explain everything I want to say.</p><p>You came into my life in the most random way possible.</p><p>I was grocery shopping, scrolling through a group chat, and suddenly there was this girl who barely used to talk. Then one day you started talking a little more.</p><p>I didn't know what you looked like. I didn't know your voice. I didn't know anything about you properly.</p><p>And somehow, I was already interested.</p><p>Then came that conversation where you helped me choose clothes for a concert. Three days later, I asked you out.</p><p>You said no. And then there were approximately three months of 'I'll send a picture after my exam.'</p><p>And look at us now.</p><p>Life really has a weird way of introducing people, doesn't it?</p><p><b>My favourite gift was getting to know you.</b></p></div>`,
+`<div class="gift-card"><h2>🖼️ Our little memory gallery</h2><p>Some moments deserve their own little corner.</p><div class="memory"><h3>📱 The group chat era</h3><p>Where a random mutual connection somehow turned into something this important.</p></div><div class="memory"><h3>👕 The concert outfit conversation</h3><p>The first proper conversation. You choosing my clothes. Me having absolutely no idea that this would become such a big part of my life.</p></div><div class="memory"><h3>🎙️ The voice and picture waiting game</h3><p>Three months of waiting for the legendary post-exam reveal. I was taking a risk, but I was glad I got to know you.</p></div><div class="memory"><h3>🎮 Roblox adventures</h3><p>Our virtual adventures, random games and the Minecraft plans that geography keeps ruining.</p></div><div class="memory"><h3>🎨 Our drawings and matching PFPs</h3><p>Little things that somehow become our things.</p></div><p>And this gallery isn't finished. We're still making memories. There are so many more to add.</p></div>`,
+`<div class="gift-card"><h2>🧪 The EO happiness potion</h2><p>Welcome to the most scientifically questionable laboratory in the mansion.</p><p>Today we're making a potion using ingredients collected from our relationship.</p><button onclick="addPotion('laugh')">✨ Add 3435 litres of your laugh</button><button onclick="addPotion('avocado')">🥑 Add one avocado</button><button onclick="addPotion('mars')">🪐 Add a piece of Mars</button><button onclick="addPotion('dino')">🦖 Add our dinosaur</button><button onclick="addPotion('chicken')">🐔 Add the chicken</button><button onclick="addPotion('love')">❤️ Add 2.5 years of memories</button><p id="potionIngredients">Ingredients collected: 0</p><p id="potionResult"></p></div>`,
+`<div class="gift-card"><h2>🌲 Things I want us to experience</h2><p>Not promises that life has to follow perfectly. Just little things I hope we get to experience together.</p><ul><li>Finally playing Minecraft together without region problems.</li><li>Watching a movie while actually sitting next to each other.</li><li>Going on random adventures.</li><li>Drawing together and making more matching pictures.</li><li>Trying food together, including something involving avocados.</li><li>Having conversations that last so long we forget what we started talking about.</li><li>Visiting places we've only talked about.</li><li>Making a real-life version of our imaginary Mars house.</li></ul><p>And obviously, the dinosaur and chicken are legally required to be present.</p><p><b>One day at a time, one memory at a time.</b></p></div>`,
+`<div class="gift-card"><h2>🎵 Our little soundtrack</h2><p>Some songs just remind me of you, and some remind me of the feeling of having you in my life.</p><div class="song"><h3>Until I Found You</h3><p>Because of that particular feeling the song carries. You know exactly why this one is here.</p></div><div class="song"><h3>Apocalypse – Cigarettes After Sex</h3><p>One of those songs that makes everything feel like a scene from a movie.</p></div><div class="song"><h3>The One That Got Away – Katy Perry</h3><p>A song from your music universe that deserves a spot here.</p></div><div class="song"><h3>Sanam Re</h3><p>Because apparently our soundtrack also needs some Hindi music.</p></div><div class="song"><h3>BTS and Ariana Grande</h3><p>Because we cannot pretend your music taste consists of only one genre.</p></div><p>I don't know every single song you love, but I want to keep discovering them with you.</p><p><b>Maybe one day we'll have an entire playlist of songs that remind us of specific memories.</b></p></div>`,
+`<div class="gift-card"><h2>💌 A letter from Vignesh</h2><p>Okay, this one is a little more serious.</p><p>Sometimes I genuinely wonder how someone can have such a big impact on another person's everyday life.</p><p>There are days when everything feels annoying, tiring or just unnecessarily difficult. And somehow, talking to you can make those days feel lighter.</p><p>It's not that you have to fix everything. You don't. Sometimes just being yourself is enough.</p><p>I love the way you laugh. I love the way you speak. I love your little habits. I love how you try to enjoy life while still taking your responsibilities seriously.</p><p>And I know we're not perfect. We disagree. We get annoyed. Sometimes conversations become dry, sometimes we argue over the most ridiculous things.</p><p>But what matters to me is that we keep learning how to understand each other, communicate better and make things right.</p><p>I don't want us to be perfect. I want us to be real, patient and happy with each other.</p><p>And EO, if you ever wonder whether you're important to me, please don't.</p><p><b>You are. More than I probably manage to explain.</b></p><p>— Vignesh ❤️</p></div>`,
+`<div class="gift-card final-gift"><h2>🎄 The final room</h2><h3>To Lamiya, my EO.</h3><p>Well. You made it through all twelve rooms.</p><p>And somehow, I still have more things to say.</p><p>2.5 years.</p><p>That's a lot of conversations, calls, FaceTimes, games, movies, drawings, matching profile pictures, arguments, apologies and random moments.</p><p>We started as two people in a group chat. I didn't even know what you looked like or what your voice sounded like.</p><p>Now you're someone whose laugh I recognise, whose expressions I remember, whose habits I've accidentally started copying, and whose presence can make an ordinary day feel special.</p><p>And yes, we still have distance. We still have our silly disagreements. We still have days where things aren't exactly perfect.</p><p>But I hope we never stop trying to understand each other.</p><p>I hope we keep laughing at stupid things. I hope we keep making drawings. I hope we keep playing games. I hope we finally get that Minecraft world.</p><p>And I hope we eventually build that giant house on another planet. Obviously with the dinosaur and chicken. No negotiations.</p><p>Also, for the record, I still miss you more. This argument is not open for discussion.</p><p>Thank you for being Lamiya. Thank you for being my EO. Thank you for being part of my life.</p><p>I don't know what every future day will look like, but I'm glad I get to share this chapter with you.</p><h2>Merry Christmas, EO. ❤️</h2><p><b>With lots of love,</b></p><h3>Vignesh</h3><p>PS: The Mars property is still ours. We need to reclaim it from the aliens.</p></div>`];
+function gift(i){return GIFT[i]}
+function collection(){var n=Object.keys(S.got).length,h='<h2>Your Collection</h2><p>'+n+' of 12 gifts collected. Tap one to read or play it again.</p><div style="display:grid;gap:8px">';R.forEach(function(r,i){h+=S.got[i]?'<button class="mc" data-i="'+i+'">DAY '+(i+1)+': '+r[1].toUpperCase()+'</button>':'<div style="opacity:.5;border:3px dashed #777;padding:8px">DAY '+(i+1)+': ???</div>'});pan(h+'</div><button class="mc" id="cb" style="margin-top:12px">CLOSE</button>');$("cb").onclick=close_;[].forEach.call($("pn").querySelectorAll("button[data-i]"),function(b){b.onclick=function(){showRoom(+b.dataset.i,1,1)}})}
+function mirrorRoom(){var mx=470,mw=100,my=64,mh=126,c=mx+mw/2;rect("#6a4410",mx-8,my-8,mw+16,mh+8);rect("#d4a63a",mx-6,my-6,mw+12,mh+6);rect("#f2dba0",mx-6,my-6,mw+12,2);rect("#f2dba0",mx-6,my-6,2,mh+6);
+var g=X.createLinearGradient(mx,my,mx+mw,my+mh);g.addColorStop(0,"#e6f4ff");g.addColorStop(1,"#a9cdea");X.fillStyle=g;X.fillRect(mx,my,mw,mh);X.save();X.beginPath();X.rect(mx,my,mw,mh);X.clip();
+rect("#7a6a8a",mx,FLOOR-2,mw,6);X.globalAlpha=.85;steve(2*c-pl.x,pl.y,-pl.face,pl.w);drawCat(X,2*c-cat.x-6,cat.y-11,1,"#efe6d8");X.globalAlpha=.28;rect("#cfe8ff",mx,my,mw,mh);X.globalAlpha=.35;X.fillStyle="#fff";X.beginPath();X.moveTo(mx+10,my+mh);X.lineTo(mx+30,my);X.lineTo(mx+40,my);X.lineTo(mx+20,my+mh);X.fill();X.fillRect(mx+50+Math.sin(Q.tm)*4,my,6,mh);X.globalAlpha=1;X.restore();
+if(Math.floor(Q.tm*3)%2){rect("#fff",mx+8,my+10,3,3);rect("#fff",mx+mw-14,my+30,3,3)}}
+function showRoom(i,done,back){if(i==7)potionState.clear();var r=R[i],col=CATC[r[2]];pan('<canvas id="pc" width="12" height="11"></canvas><h2>Day '+(i+1)+': '+r[0]+'</h2><div>DECEMBER '+(F+i)+'</div><div class="say">'+r[2]+': '+r[3]+'</div>'+gift(i)+''+(i<11?'<div class="hint">NEXT CLUE: '+hintFor(i+1)+'</div>':'<div class="hint">Last room! The Vault is at the far end.</div>')+'<button class="mc" id="cb">'+(back?"BACK":done?"CLOSE":"COLLECT "+r[1].toUpperCase())+'</button>');
+drawCat($("pc").getContext("2d"),0,0,1,col);wire();$("cb").onclick=function(){if(back){collection();return}if(!done){S.got[i]=1;sv();hb();toast("Advancement Made!",r[1]+" collected")}close_();if(Q&&!done)leaveRoom()}}
+function clues(){var h="<h2>Clue Book</h2>";var n=0;h+='<div class="hint">'+hintFor(0)+'</div>';for(var i=0;i<11;i++)if(S.chest[i])h+='<div class="hint">'+hintFor(i+1)+'</div>';pan(h+'<button class="mc" id="cb">CLOSE</button>');$("cb").onclick=close_}
+
+var KM={f:"s",F:"s",x:"s",X:"s",z:"s",Z:"s",ArrowLeft:"l",a:"l",A:"l",ArrowRight:"r",d:"r",D:"r",ArrowUp:"j",w:"j",W:"j"," ":"j"};
+addEventListener("keydown",function(e){if(st!="play"&&st!="room"){if(e.key=="Escape"&&st=="ui")close_();return}if(e.key=="Escape"||e.key=="p"||e.key=="P"){menu(1);return}if(KM[e.key]){keys[KM[e.key]]=1;e.preventDefault()}if(e.key=="e"||e.key=="E"||e.key=="Enter")inter=1});
+addEventListener("keyup",function(e){if(KM[e.key])keys[KM[e.key]]=0});
+function hold(id,k){var b=$(id);["pointerdown"].forEach(function(n){b.addEventListener(n,function(e){e.preventDefault();keys[k]=1})});["pointerup","pointerleave","pointercancel"].forEach(function(n){b.addEventListener(n,function(){keys[k]=0})})}
+hold("bs","s");hold("bj","j");$("ba").addEventListener("pointerdown",function(e){e.preventDefault();inter=1});
+
+$("nm").value=S.name;
+$("st").onclick=function(){S.name=$("nm").value.trim()||"Player";var o=ld(S.name);S.keys=o&&o.keys||{};S.chest=o&&o.chest||{};S.got=o&&o.got||{};S.peek=S.name.toLowerCase()=="mafia"?1:0;sv();clearInterval(SPI);$("title").style.display="none";st="pan";t0=T};
+
+var Q=null,SFX=1,ac,TINT=["#ffcf6a","#9ec8e8","#8a5a2a","#3de0a0","#a02828","#2a8a4a","#d4a63a","#7a3aa0","#9ec8e8","#e8a0b0","#c0a060","#ffe36a"],TYP=[0,1,3,2,4,5,6,7,2,6,7,4],BOSS={2:{h:8,p:["roll","arc"]},5:{h:8,p:["dash","rain"]},8:{h:10,p:["spread","arc","rain"]},11:{h:16,p:["roll","dash","rain","spread","arc"]}},BC=["#e03a3a","#3a7ae0","#3ac04a"],SIGN=["LIKE A CHRISTMAS BOW","LIKE THE WINTER SKY","LIKE THE TREE"];
+function sfx(f,d,ty){if(!SFX)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=ty||"square";o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+(d||.15));o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.15))}catch(e){}}
+function fadeTo(f){var e=$("fade");e.style.transition="opacity .45s";e.style.opacity=1;setTimeout(function(){f();setTimeout(function(){e.style.opacity=0},60)},480)}
+function burst(x,y,c,n){for(var k=0;k<n;k++)Q.fx.push({x:x,y:y,vx:(Math.random()-.5)*90,vy:-Math.random()*90,l:.9,c:c})}
+function say(m){Q.msg=m;Q.mt=2.6}
+function enterRoom(i){st="rfade";keys={};fadeTo(function(){var k=rnd(i+5),z=TYP[i],B=BOSS[i];
+Q={i:i,t:i%3,pz:z,tm:0,W:760,cam:0,fx:[],shake:0,msg:"",mt:0,hp:3,inv:0,cdw:0,sn:[],yb:[],boss:B?{x:700,y:FLOOR-30,dir:-1,hp:B.h,max:B.h,p:B.p,pi:0,cd:1.6,flash:0,dead:0,act:0,dash:0,dt:0,ph2:0}:null,gateOpen:0,doorOpen:0,keyHave:0,keyVis:(z==0||z==5||z==7)?1:0,lit:0,orbs:0,tgn:0,sp:0,show:0,plat:[],o:[],near:null,gx:360+Math.floor(k()*40),th:{x:420,y:FLOOR,vy:0,vx:0,on:1},key:Math.floor(k()*3)};
+var o=Q.o;o.push({t:"ex",x:34},{t:"ld",x:600},{t:"tr",x:700});
+if(z==0)o.push({t:"lever",x:200+Math.floor(k()*40)},{t:"kc",x:470});
+if(z==1){[170,290,410].forEach(function(x){o.push({t:"torch",x:x})});o.push({t:"kc",x:490})}
+if(z==2){Q.seq=[0,0,0,0].map(function(){return Math.floor(k()*3)});[170,290,410].forEach(function(x,c){o.push({t:"pad",x:x,c:c,fl:0})});o.push({t:"kc",x:490});Q.show=1;Q.si=0;Q.stt=1.4}
+if(z==3){[[150,22],[250,44],[350,22]].forEach(function(a){Q.plat.push({x:a[0]-22,y:FLOOR-a[1],w:44});o.push({t:"orb",x:a[0],y:FLOOR-a[1]-18})});o.push({t:"kc",x:490})}
+if(z==4){[[200,22],[320,40],[440,22]].forEach(function(a){o.push({t:"tg",x:a[0],y:FLOOR-a[1]})});o.push({t:"kc",x:490})}
+if(z==5)[190,330,470].forEach(function(x,c){o.push({t:"kc2",x:x,c:c,key:c==Q.key})});
+if(z==6){Q.thO={t:"th",x:420};o.push(Q.thO)}
+if(z==7){[[140,20],[215,40],[290,60],[365,80]].forEach(function(a){Q.plat.push({x:a[0]-22,y:FLOOR-a[1],w:44})});Q.plat.push({x:410,y:FLOOR-80,w:80});o.push({t:"kc",x:450,y:FLOOR-80})}
+pl.x=60;pl.y=FLOOR;pl.vy=0;pl.face=1;cat.x=30;st="room";$("dt").textContent=R[i][0].toUpperCase();if(i==1)say("Walk up to the giant mirror!")})}
+function leaveRoom(){st="rfade";keys={};var i=Q.i;fadeTo(function(){Q=null;pl.x=DX[i];pl.y=FLOOR;pl.vy=0;st="play"})}
+function objective(){var z=Q.pz,B=Q.boss,ch="Open the chest for a Small Key";if(B&&B.act&&!B.dead)return"BOSS! F = snowball. Dodge the attacks!";if(Q.doorOpen)return"Open the treasure chest!";if(Q.keyHave)return"Unlock the iron door with the Small Key";
+if(z==0)return Q.gateOpen?ch:"Pull the lever to raise the gate";if(z==1)return Q.keyVis?ch:"Light all 3 torches ("+Q.lit+"/3)";if(z==2)return Q.keyVis?ch:Q.show?"Watch the glowing pattern...":"Repeat the pattern ("+Q.sp+"/4)";
+if(z==3)return Q.keyVis?ch:"Collect the 3 orbs ("+Q.orbs+"/3)";if(z==4)return Q.keyVis?ch:"Shoot all 3 targets with F ("+Q.tgn+"/3)";if(z==5)return"Key is in the chest "+SIGN[Q.key];if(z==6)return"Catch the thief cat! Press E when close";return"Climb up to the ledge for the key"}
+function fire(){if(Q.cdw>0)return;Q.cdw=.25;Q.sn.push({x:pl.x+pl.face*8,y:pl.y-20,vx:pl.face*170});sfx(700,.08)}
+function hurt(){Q.hp--;Q.inv=1.2;Q.shake=4;sfx(110,.25,"sawtooth");burst(pl.x,pl.y-14,"#e03a3a",10);if(Q.hp<=0){say("Oof! The cats carried you back. Try again!");pl.x=540;Q.hp=3;Q.reset=1;if(Q.boss)Q.boss.dash=0}}
+function attack(B){var p=B.p[B.pi++%B.p.length],y=Q.yb;B.cd=(B.ph2?1.2:1.8)+Math.random()*.6;
+if(p=="roll"){y.push({x:B.x-16,y:FLOOR-6,vx:-100,vy:0,g:0});if(B.ph2)y.push({x:B.x+24,y:FLOOR-6,vx:-100,vy:0,g:0})}
+if(p=="arc"){y.push({x:B.x-10,y:B.y,vx:(pl.x-B.x)/.89,vy:-100,g:300});if(B.ph2)y.push({x:B.x-10,y:B.y,vx:(pl.x-B.x+40)/.89,vy:-100,g:300})}
+if(p=="dash"){B.dash=1;B.dt=.8;sfx(240,.5,"triangle");say("LOOK OUT! It's charging!")}
+if(p=="rain"){for(var n=0;n<(B.ph2?6:4);n++)y.push({x:pl.x+(Math.random()-.5)*150,y:-8,vx:0,vy:0,g:0,w:.8+n*.12})}
+if(p=="spread"){var sk=Math.floor(Math.random()*3);[FLOOR-6,FLOOR-24,FLOOR-42].forEach(function(ly,li){if(li!=sk)y.push({x:B.x-16,y:ly,vx:-115,vy:0,g:0})})}}
+function rAct(){var o=Q.near;if(!o)return;
+if(o.t=="ex"){leaveRoom();return}
+if(o.t=="lever"&&!Q.gateOpen){Q.gateOpen=1;Q.shake=5;sfx(110,.4,"sawtooth");burst(o.x,FLOOR-20,"#ffe36a",14);say("CLUNK! The gate is rising.")}
+if(o.t=="torch"&&!o.lit){o.lit=1;Q.lit++;sfx(260+Q.lit*130,.25);burst(o.x,110,"#ffb02e",12);if(Q.lit==3){Q.keyVis=1;Q.shake=4;sfx(700,.5,"triangle");say("A chest appeared!")}}
+if(o.t=="pad"){if(o.c==Q.seq[Q.sp]){Q.sp++;o.fl=.4;sfx(300+o.c*150+Q.sp*40,.2,"triangle");burst(o.x,FLOOR-8,BC[o.c],10);if(Q.sp>=Q.seq.length){Q.keyVis=1;sfx(900,.5,"triangle");say("A chest appeared!")}}else{Q.sp=0;sfx(110,.3,"sawtooth");say("Wrong! Watch the pattern again.");Q.show=1;Q.si=0;Q.stt=1}}
+if(o.t=="kc"&&Q.keyVis&&!o.open){o.open=1;Q.keyHave=1;sfx(880,.4,"triangle");burst(o.x,(o.y||FLOOR)-14,"#ffe36a",22);say("SMALL KEY obtained!")}
+if(o.t=="kc2"&&!o.open){o.open=1;if(o.key){Q.keyHave=1;sfx(880,.4,"triangle");burst(o.x,FLOOR-14,"#ffe36a",22);say("SMALL KEY obtained!")}else{sfx(250,.25);burst(o.x,FLOOR-14,"#ffc9d8",10);say("Just a sleepy kitten! Try another.")}}
+if(o.t=="th"&&Q.th.on&&Q.th.y>=FLOOR-1){Q.th.on=0;Q.keyHave=1;sfx(880,.4,"triangle");burst(Q.th.x,FLOOR-14,"#ffe36a",24);say("Got the key back from the thief!")}
+if(o.t=="ld"&&!Q.doorOpen){if(Q.keyHave){Q.keyHave=0;Q.doorOpen=1;Q.shake=6;sfx(180,.5,"sawtooth");burst(o.x,FLOOR-24,"#fff",24);say(Q.boss?"BOSS AHEAD! Press F to throw snowballs":"The iron door unlocks!");if(Q.boss)Q.boss.act=1}else{sfx(120,.2);say("Locked. It needs a Small Key.")}}
+if(o.t=="tr"){if(Q.doorOpen&&(!Q.boss||Q.boss.dead)){sfx(1000,.6,"triangle");burst(o.x,FLOOR-20,"#3de0d0",40);Q.fin=1;setTimeout(function(){showRoom(Q.i,0)},500)}else say(Q.doorOpen?"Defeat the boss first!":"Unreachable behind the iron door.")}}
+function rUpd(dt){Q.tm+=dt;var m=(keys.l?-1:0)+(keys.r?1:0),px=pl.x,py=pl.y,B=Q.boss;pl.vx=m*92;if(m){pl.face=m;pl.w+=dt*12}pl.x=Math.max(10,Math.min(Q.W-10,pl.x+pl.vx*dt));
+function blk(bx,op){if(!op){if(px<=bx&&pl.x>bx-7)pl.x=bx-7;if(px>=bx&&pl.x<bx+7)pl.x=bx+7}}
+if(Q.pz==0)blk(Q.gx,Q.gateOpen);blk(600,Q.doorOpen);
+if(keys.j&&pl.on)pl.vy=-190;pl.vy+=440*dt;pl.y+=pl.vy*dt;pl.on=0;if(pl.y>=FLOOR){pl.y=FLOOR;pl.vy=0;pl.on=1}
+Q.plat.forEach(function(p){if(pl.vy>=0&&py<=p.y&&pl.y>=p.y&&pl.x>p.x-4&&pl.x<p.x+p.w+4){pl.y=p.y;pl.vy=0;pl.on=1}});
+var tg=Q.W>vw?Math.max(0,Math.min(Q.W-vw,pl.x-vw/2)):(Q.W-vw)/2;Q.cam+=(tg-Q.cam)*Math.min(1,dt*4);cat.x+=(pl.x-pl.face*22-cat.x)*Math.min(1,dt*3);
+Q.cdw-=dt;Q.inv-=dt;if(keys.s)fire();
+Q.o.forEach(function(o){if(o.fl>0)o.fl-=dt});
+if(Q.pz==3&&!Q.keyVis)Q.o.forEach(function(o){if(o.t=="orb"&&!o.got&&Math.abs(pl.x-o.x)<11&&Math.abs(pl.y-14-o.y)<18){o.got=1;Q.orbs++;sfx(500+Q.orbs*180,.2,"triangle");burst(o.x,o.y,"#3de0d0",14);if(Q.orbs==3){Q.keyVis=1;sfx(900,.5,"triangle");say("A chest appeared!")}}});
+if(Q.show){Q.stt-=dt;if(Q.stt<=0){if(Q.si>=Q.seq.length){Q.show=0}else{var pd=Q.o.filter(function(o){return o.t=="pad"&&o.c==Q.seq[Q.si]})[0];pd.fl=.5;sfx(300+pd.c*150,.3,"triangle");Q.si++;Q.stt=.8}}}
+var T=Q.th;if(Q.pz==6&&T.on){if(T.y<FLOOR||T.vy<0){T.vy+=440*dt;T.y+=T.vy*dt;T.x+=T.vx*dt;if(T.y>=FLOOR){T.y=FLOOR;T.vy=0}}else{var d=T.x-pl.x;if(Math.abs(d)<95){var dr=d>0?1:-1;T.x+=dr*84*dt;if((T.x>=565&&dr>0)||(T.x<=75&&dr<0)){T.vy=-190;T.vx=-dr*120}}}T.x=Math.max(70,Math.min(570,T.x));Q.thO.x=T.x}
+if(B&&B.act&&!B.dead){B.ph2=B.hp<=B.max/2?1:0;if(B.ph2&&!B.sn2){B.sn2=1;say("THE BOSS IS ENRAGED!");Q.shake=7;sfx(150,.5,"sawtooth")}B.flash=Math.max(0,B.flash-dt);
+if(B.dash==2){B.x-=260*dt;B.y=FLOOR-18;if(Q.inv<=0&&Math.abs(B.x-pl.x)<16&&pl.y>FLOOR-22)hurt();if(B.x<520)B.dash=3}
+else if(B.dash==3){B.x+=140*dt;B.y=FLOOR-30;if(B.x>=700){B.x=700;B.dash=0;B.cd=.8}}
+else if(B.dash==1){B.dt-=dt;if(B.dt<=0){B.dash=2;sfx(150,.4,"sawtooth")}}
+else{B.x+=B.dir*(B.ph2?55:38)*dt;if(B.x<650)B.dir=1;if(B.x>735)B.dir=-1;B.y=FLOOR-30+Math.sin(Q.tm*3)*10;B.cd-=dt;if(B.cd<=0)attack(B)}}
+Q.sn=Q.sn.filter(function(b){b.x+=b.vx*dt;
+if(B&&B.act&&!B.dead&&Math.abs(b.x-B.x)<16&&Math.abs(b.y-B.y)<22){B.hp--;B.flash=.25;sfx(420,.12,"triangle");burst(b.x,b.y,"#fff",10);if(B.hp<=0){B.dead=1;B.dash=0;Q.shake=9;sfx(1000,.7,"triangle");burst(B.x,B.y,"#ffe36a",50);Q.reset=1;say("BOSS DEFEATED! Claim the treasure!")}return false}
+if(Q.pz==4&&!Q.keyVis){var hit=0;Q.o.forEach(function(o){if(o.t=="tg"&&!o.hit&&Math.abs(b.x-o.x)<6&&Math.abs(b.y-o.y)<11){o.hit=1;hit=1;Q.tgn++;sfx(600+Q.tgn*150,.2,"triangle");burst(o.x,o.y,"#3de03d",12);if(Q.tgn==3){Q.keyVis=1;sfx(900,.5,"triangle");say("A chest appeared!")}}});if(hit)return false}
+return b.x>0&&b.x<Q.W});
+Q.yb=Q.yb.filter(function(y){if(y.w>0){y.w-=dt;if(y.w<=0)y.vy=210;return true}y.vy+=y.g*dt;y.x+=y.vx*dt;y.y+=y.vy*dt;if(Q.inv<=0&&Math.abs(y.x-pl.x)<7&&Math.abs(y.y-(pl.y-14))<9){hurt();return false}return y.x>-10&&y.x<Q.W+10&&y.y<FLOOR+4});
+if(Q.reset){Q.yb=[];Q.reset=0}
+Q.near=null;var best=24;Q.o.forEach(function(o){var d=Math.abs(pl.x-o.x),ok=o.t=="ex"||(o.t=="ld"&&!Q.doorOpen)||(o.t=="tr"&&!Q.fin)||(o.t=="lever"&&!Q.gateOpen)||(o.t=="torch"&&!o.lit)||(o.t=="pad"&&!Q.show&&!Q.keyVis)||(o.t=="kc2"&&!o.open)||(o.t=="th"&&T.on)||(o.t=="kc"&&Q.keyVis&&!o.open&&Math.abs(pl.y-(o.y||FLOOR))<16);if(ok&&d<best){best=d;Q.near=o}});
+Q.fx=Q.fx.filter(function(f){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=200*dt;f.l-=dt;return f.l>0});if(Q.shake>0)Q.shake=Math.max(0,Q.shake-dt*14);if(Q.mt>0)Q.mt-=dt;
+if(inter){inter=0;rAct()}}
+function prop(i,x){var y=FLOOR;switch(i){
+case 0:rect("#e8dcc0",x,y-34,22,28);rect("#b02020",x+9,y-22,4,4);break;
+case 1:rect("#d4a63a",x,y-58,30,58);rect("#9ec8e8",x+3,y-55,24,52);rect("#fff6",x+7,y-50,5,30);break;
+case 2:shelf(x,y-56);break;
+case 3:rect("#222",x,y-40,26,40);rect("#3de0a0",x+3,y-36,20,14);rect("#e03a3a",x+6,y-14,4,4);break;
+case 4:rect("#111",x-10,y-70,80,40);rect("#dcdcdc",x-6,y-66,72,32);rect("#7a1a1a",x,y-24,16,24);rect("#7a1a1a",x+24,y-24,16,24);break;
+case 5:[["#c33",0],["#2a8a4a",14],["#2a5aa0",28]].forEach(function(a){rect(a[0],x+a[1],y-14,12,14);rect("#ffd36a",x+a[1]+5,y-14,2,14)});break;
+case 6:rect("#4a3018",x,y-56,22,28);rect("#9ec8e8",x+2,y-54,18,24);rect("#4a3018",x+36,y-60,26,32);rect("#c88a8a",x+38,y-58,22,28);break;
+case 7:[["#3de0a0",0],["#e03a8a",12],["#e0c03a",24]].forEach(function(a){rect("#9ec8e8",x+a[1],y-22,9,16);rect(a[0],x+a[1]+1,y-14,7,8)});rect("#6b4a22",x-2,y-6,38,6);break;
+case 8:rect("#2a6a3a",x,y-30,14,30);rect("#3a8a4a",x+4,y-40,10,40);rect("#fff",x,y-32,14,2);break;
+case 9:rect("#111",x,y-34,52,34);rect("#eee",x+2,y-26,48,10);for(var b=0;b<9;b++)rect("#000",x+5+b*5,y-26,2,6);break;
+case 10:rect("#6b4a22",x,y-20,30,20);rect("#d4a63a",x+13,y-14,4,4);rect("#4a3018",x+34,y-28,22,28);break;
+default:rect("#d4a63a",x,y-92,2,40);rect("#ffe36a",x-12,y-54,26,6);for(var c=0;c<5;c++)rect("#fff0b0",x-10+c*6,y-60,2,5)}}
+function rDraw(){var cx=Q.cam+(Q.shake>0?(Math.random()-.5)*Q.shake:0),B=Q.boss;X.setTransform(sc,0,0,sc,-Math.round(cx*sc),0);X.fillStyle="#120a14";X.fillRect(cx-20,0,vw+40,VH);
+fillP(["stone","plank","spruce"][Q.t],0,24,Q.W,FLOOR-24);X.globalAlpha=.2;rect(TINT[Q.i],0,24,Q.W,FLOOR-24);X.globalAlpha=1;
+rect("#2a1a0a",0,0,Q.W,24);fillP("spruce",0,6,Q.W,12);fillP("cobble",0,FLOOR,Q.W,VH-FLOOR);fillP("carpet",0,FLOOR+1,Q.W,5);
+rect("#0008",-30,24,30,VH);rect("#0008",Q.W,24,30,VH);
+win(250,56,Q.i);if(Q.i!=1)win(520,56,Q.i+3);prop(Q.i,120);prop(Q.i,640);torch(90,110);torch(740,110);if(Q.i==1)mirrorRoom();
+Q.plat.forEach(function(p){fillP("plank",p.x,p.y,p.w,8);rect("#0006",p.x,p.y+8,p.w,2)});
+Q.o.forEach(function(o){var x=o.x;
+if(o.t=="ex"){rect("#2e2018",x-14,148,28,42);fillP("oak",x-10,152,20,38);X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";X.fillText("EXIT",x,144)}
+if(o.t=="lever"){rect("#555",x-5,FLOOR-8,10,8);var d=Q.gateOpen?6:-6;rect("#9a6b33",x+d-1,FLOOR-24,3,16);rect(Q.gateOpen?"#3de03d":"#e03a3a",x+d-2,FLOOR-27,5,5);if(!Q.gateOpen){X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";X.fillText("LEVER",x,FLOOR-34)}}
+if(o.t=="torch"){rect("#444",x-3,100,6,14);if(o.lit)torch(x,100);else rect("#222",x-2,96,4,4)}
+if(o.t=="pad"){rect("#222",x-11,FLOOR-8,22,8);rect(BC[o.c],x-9,FLOOR-7,18,6);if(o.fl>0){X.globalAlpha=.6;rect("#fff",x-9,FLOOR-7,18,6);X.globalAlpha=.3;rect(BC[o.c],x-14,FLOOR-40,28,34);X.globalAlpha=1}}
+if(o.t=="tg"){rect("#4a3018",x-8,o.y-8,16,16);rect(o.hit?"#3de03d":"#fff",x-6,o.y-6,12,12);rect(o.hit?"#1a8a1a":"#e03a3a",x-4,o.y-4,8,8);rect(o.hit?"#fff":"#fff",x-1,o.y-1,3,3)}
+if(o.t=="kc2"){var yy=FLOOR;rect("#2a1a0a",x-9,yy-13,18,13);rect("#9a6b33",x-8,yy-12,16,11);rect(BC[o.c],x-2,yy-13,4,13);rect(BC[o.c],x-6,yy-17,12,4);if(o.open)rect("#7a5220",x-8,yy-20,16,6)}
+if(o.t=="kc"&&Q.keyVis){var yy=o.y||FLOOR;rect("#2a1a0a",x-9,yy-13,18,13);rect("#9a6b33",x-8,yy-12,16,11);rect("#d4a63a",x-2,yy-9,4,4);if(o.open){rect("#7a5220",x-8,yy-20,16,6)}else{X.globalAlpha=.5+.5*Math.sin(Q.tm*7);rect("#ffe36a",x-1,yy-26,3,3);X.globalAlpha=1}}
+if(o.t=="orb"&&!o.got){var bob=Math.sin(Q.tm*4+x)*3;X.globalAlpha=.4;rect("#3de0d0",x-7,o.y-7+bob,14,14);X.globalAlpha=1;rect("#9ff5ee",x-4,o.y-4+bob,8,8);rect("#fff",x-2,o.y-3+bob,3,3)}
+if(o.t=="th"&&Q.th.on){drawCat(X,Q.th.x-6,Q.th.y-11,1,CATC.Biscuit);rect("#ffe36a",Q.th.x-2,Q.th.y-17,5,3);rect("#ffe36a",Q.th.x+2,Q.th.y-15,1,3)}
+if(o.t=="ld"){rect("#2a2a2a",x-12,140,24,50);if(!Q.doorOpen){fillP("stone",x-9,144,18,46);for(var b=0;b<4;b++)rect("#666",x-8+b*5,144,2,46);rect("#d4a63a",x-3,166,6,6)}else{rect("#ffe36a",x-9,144,18,46);X.globalAlpha=.3;rect("#ffe36a",x-30,150,60,40);X.globalAlpha=1}}
+if(o.t=="tr"){rect("#2a1a0a",x-14,FLOOR-20,28,20);rect("#c8962e",x-13,FLOOR-19,26,16);rect("#7a5220",x-13,FLOOR-12,26,2);rect("#fff6a0",x-3,FLOOR-14,6,6);if(Q.doorOpen&&(!B||B.dead)){X.globalAlpha=.4+.3*Math.sin(Q.tm*6);rect("#3de0d0",x-18,FLOOR-24,36,2);rect("#3de0d0",x-1,FLOOR-40,3,14);X.globalAlpha=1}}});
+if(Q.pz==0){var gx=Q.gx,gh=Q.gateOpen?10:46;rect("#3a3a3a",gx-6,FLOOR-48,12,6);for(var b=0;b<3;b++)rect("#888",gx-5+b*4,FLOOR-gh,2,gh)}
+if(B&&B.act){var bc=CATC[R[Q.i][2]];if(B.dash==1){X.globalAlpha=.2+.2*Math.sin(Q.tm*30);rect("#e03a3a",520,FLOOR-14,B.x-520,14);X.globalAlpha=1}
+if(!B.dead&&(B.dash!=1||Math.floor(Q.tm*14)%2)){var by=Math.round(B.y);drawCat(X,B.x-18,by-17,3,bc);rect("#e6c04a",B.x-10,by-23,20,4);rect("#e6c04a",B.x-10,by-27,4,4);rect("#e6c04a",B.x+6,by-27,4,4);if(B.ph2){X.globalAlpha=.25;rect("#e03a3a",B.x-18,by-17,36,33);X.globalAlpha=1}if(B.flash>0){X.globalAlpha=.6;rect("#fff",B.x-18,by-17,36,33);X.globalAlpha=1}}}
+Q.yb.forEach(function(y){if(y.w>0){X.globalAlpha=.5+.4*Math.sin(Q.tm*20);rect("#e03a3a",y.x-4,FLOOR-2,8,2);X.globalAlpha=1}else{rect("#c03030",y.x-4,y.y-4,8,8);rect("#e86060",y.x-3,y.y-3,4,2);rect("#901818",y.x-4,y.y+1,8,1)}});
+Q.sn.forEach(function(b){rect("#fff",b.x-2,b.y-2,4,4);rect("#cfe3ff",b.x-1,b.y-1,2,2)});
+drawCat(X,cat.x-6,cat.y-11,1,"#efe6d8");if(Q.inv<=0||Math.floor(Q.tm*16)%2)steve(pl.x,pl.y,pl.face,pl.w);
+Q.fx.forEach(function(f){X.globalAlpha=Math.min(1,f.l*1.6);rect(f.c,f.x,f.y,2,2)});X.globalAlpha=1;
+if(Q.near){X.fillStyle="#000a";X.fillRect(pl.x-22,pl.y-50,44,10);X.fillStyle="#fff";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";X.fillText("E: "+({ex:"LEAVE",lever:"PULL",torch:"LIGHT",kc:"OPEN",kc2:"OPEN",pad:"PRESS",th:"GRAB",ld:"UNLOCK",tr:"OPEN"})[Q.near.t],pl.x,pl.y-43)}
+X.setTransform(sc,0,0,sc,0,0);rect("#000b",vw/2-150,30,300,13);X.fillStyle="#ffe83a";X.font="5px 'Press Start 2P',monospace";X.textAlign="center";X.fillText(objective().toUpperCase(),vw/2,39);
+if(Q.keyHave){rect("#c9a53a",vw/2-8,46,16,10);X.fillStyle="#000";X.fillText("KEY",vw/2,54)}
+if(B&&B.act&&!B.dead){rect("#000b",vw/2-62,58,124,10);rect("#e03a3a",vw/2-60,60,120*B.hp/B.max,6);X.fillStyle="#fff";X.fillText(R[Q.i][2].toUpperCase(),vw/2,76)}
+if(B&&B.act){for(var h=0;h<3;h++){rect(h<Q.hp?"#e03a3a":"#444",10+h*12,32,9,8);rect(h<Q.hp?"#ff7a7a":"#555",11+h*12,33,3,2)}}
+if(Q.mt>0){X.globalAlpha=Math.min(1,Q.mt);rect("#000c",vw/2-130,84,260,16);X.fillStyle="#fff";X.fillText(Q.msg.toUpperCase(),vw/2,95);X.globalAlpha=1}}
+function menu(p){if(st!="play"&&st!="room")return;var h='<h2>'+(p?"PAUSED":"MENU")+'</h2><div style="display:grid;gap:10px"><button class="mc" id="m1">RESUME</button>';
+if(!p)h+='<button class="mc" id="m6">COLLECTION</button><button class="mc" id="m2">CLUE BOOK</button><button class="mc" id="m3">SOUND: '+(SFX?"ON":"OFF")+'</button>'+(Q?'<button class="mc" id="m4">LEAVE ROOM</button>':'')+'<button class="mc" id="m8">SAVE CODE</button><button class="mc" id="m7">HOME PAGE</button><button class="mc" id="m5">RESET PROGRESS</button>';
+pan(h+'</div><p style="font-size:8px">Move: stick or arrows. Jump: JUMP or space. Open: OPEN or E. Shoot: SHOOT or F.</p>');$("m1").onclick=close_;
+if(!p){$("m8").onclick=saveCode;$("m7").onclick=home;$("m6").onclick=collection;$("m2").onclick=clues;$("m3").onclick=function(){SFX=!SFX;this.textContent="SOUND: "+(SFX?"ON":"OFF");sfx(500)};if($("m4"))$("m4").onclick=function(){close_();leaveRoom()};var c=0;$("m5").onclick=function(){if(!c){c=1;this.textContent="TAP AGAIN TO CONFIRM";return}S.keys={};S.chest={};S.got={};sv();hb();close_()}}}
+$("pz").onclick=function(){menu(1)};$("mn").onclick=function(){menu(0)};
+var jo=$("joy"),sk=$("stk"),ja=null;function jm(e){var r=jo.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,m=Math.min(d,38);sk.style.transform="translate("+dx/d*m+"px,"+dy/d*m+"px)";keys.l=dx<-14;keys.r=dx>14;keys.j=dy<-34}
+jo.addEventListener("pointerdown",function(e){e.preventDefault();try{jo.setPointerCapture(e.pointerId)}catch(x){}ja=e.pointerId;jm(e)});jo.addEventListener("pointermove",function(e){if(ja===e.pointerId)jm(e)});
+["pointerup","pointercancel"].forEach(function(n){jo.addEventListener(n,function(){ja=null;keys.l=keys.r=keys.j=0;sk.style.transform=""})});
+var LN=["Merry Christmas, EO!","You are one of the most beautiful people I’ve ever seen.","Your laugh is one of my favourite sounds in the world.","Twelve doors. Twelve surprises. All of them about you.","You make ordinary days feel special.","Beautiful, intelligent, funny and so ridiculously yourself.","2.5 years, and I’d still choose you.","Welcome home, EO."],li=0,SPI;
+$("spl").textContent=LN[0];SPI=setInterval(function(){var e=$("spl");e.style.opacity=0;setTimeout(function(){li=(li+1)%LN.length;e.textContent=LN[li];e.style.opacity=1},600)},3800);
+function info(){var n=$("nm").value.trim(),o=n&&ld(n),e=$("sinfo");e.textContent=!n?"":o?"SAVE FOUND: "+Object.keys(o.got||{}).length+"/12 gifts. Your progress will load.":"New save will be created."}
+$("nm").oninput=info;info();
+function rot(){var e=$("spl");e.style.opacity=0;setTimeout(function(){li=(li+1)%LN.length;e.textContent=LN[li];e.style.opacity=1},600)}
+function home(){sv();keys={};Q=null;near=null;$("ov").style.display="none";["hud","top","tc"].forEach(function(i){$(i).style.display="none"});$("fade").style.opacity=0;$("title").style.display="flex";$("nm").value=S.name;info();clearInterval(SPI);SPI=setInterval(rot,3800);st="title"}
+function saveCode(){var c=btoa(unescape(encodeURIComponent(JSON.stringify({name:S.name,keys:S.keys,chest:S.chest,got:S.got}))));pan('<h2>Save Code</h2><p>Copy this code to move your progress to another phone or browser.</p><textarea id="sc" readonly style="width:100%;height:80px;font-size:8px">'+c+'</textarea><button class="mc" id="cp">COPY</button><p>Have a code? Paste it here:</p><textarea id="lc" style="width:100%;height:60px;font-size:8px"></textarea><button class="mc" id="lo">LOAD</button> <button class="mc" id="cb">CLOSE</button>');
+$("cb").onclick=close_;$("cp").onclick=function(){$("sc").select();try{navigator.clipboard.writeText(c)}catch(e){try{document.execCommand("copy")}catch(x){}}toast("Copied","Save code copied")};
+$("lo").onclick=function(){try{var o=JSON.parse(decodeURIComponent(escape(atob($("lc").value.trim()))));S.name=o.name||S.name;S.keys=o.keys||{};S.chest=o.chest||{};S.got=o.got||{};sv();hb();toast("Save loaded",Object.keys(S.got).length+" of 12 gifts");close_()}catch(e){toast("Invalid code","Check that you pasted all of it")}}}
+pats();requestAnimationFrame(loop);
+})();
+</script></body></html>
